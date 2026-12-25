@@ -55,6 +55,7 @@ The full rules are in the [pairing contract](references/pairing-contract.md).
 | `npm run check:i18n` | Checks every in-scope pair | 1 on any violation |
 | `npm run test:i18n` | The gate's own behaviour tests | 1 on any failure |
 | `node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs <pair…>` | Checks only the named pairs (any file of a pair, or its stem) | 1 on any violation |
+| `node .agents/skills/bilingual-docs/scripts/audit-translation.mjs <pair… \| --manifest [--strength]` | Beyond the gate: edge tables byte-identical (a verdict); machine tokens present on the English side (to judge); with `--strength`, every constraint's modal vocabulary on both sides, listed for reading | 1 only when an edge row differs |
 | the same with `--list` | Lists missing / out-of-sync / ok | **always 0**; never evidence of a pass |
 | the same with `--write <pair…>` | Records the pairs you confirmed | Refuses to run without a pair |
 | the same with `--write --all` | Re-records every complete pair | — |

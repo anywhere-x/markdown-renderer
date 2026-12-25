@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for CONTRIBUTING.md (.agents/skills/bilingual-docs/SKILL.md): per heading section,
+# a hash of its English and Chinese prose outside code blocks.
+# After editing either side, bring the other along and re-record with:
+#   node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs --write CONTRIBUTING.md
+/contributing-to-markdown-renderer:
+  en: 840edfb9e88f61e1
+  zh: bf9234322a7759f0
+/contributing-to-markdown-renderer/setting-up:
+  en: 881e275d92a780e8
+  zh: 69f241c8a6b4aeb4
+/contributing-to-markdown-renderer/where-things-live:
+  en: 9390c5a7e9991c49
+  zh: 576b1379591597a6
+/contributing-to-markdown-renderer/development-commands:
+  en: e8165cf90c753821
+  zh: 4fbe8d5e41a7b429
+/contributing-to-markdown-renderer/security-rules:
+  en: f252ee0dddc2599f
+  zh: e1157cd6ed21cd56
+/contributing-to-markdown-renderer/changing-documentation:
+  en: 82093f8788741884
+  zh: b64f73241c6946ba
+/contributing-to-markdown-renderer/before-publishing:
+  en: 473b1a850231798e
+  zh: 399a6db7027594f4
+/contributing-to-markdown-renderer/a-few-rules-to-know:
+  en: 4f4fbc1f32f64844
+  zh: a1a20d0386607839
+/contributing-to-markdown-renderer/glossary:
+  en: 09ab915be976effd
+  zh: d411614c2a98be11

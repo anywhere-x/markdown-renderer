@@ -2,13 +2,17 @@
 
 English | [中文](translation-rules.zh.md)
 
-How to translate between the two sides of a documentation pair in this repo ([pairing-contract.md](pairing-contract.md)). Both languages carry equal authority: a change is authored in either language, and that side is the source for that update. These rules bind humans and agents equally. Rule levels follow RFC 2119 usage: **MUST** / **MUST NOT** are gate- or review-blocking; **SHOULD** needs a stated reason to deviate; **MAY** is discretionary.
+How to translate between the two sides of a documentation pair in this repo ([README.md](pairing-contract.md)). Both languages carry equal authority: a change is authored in either language, and that side is the source for that update. These rules bind humans and agents equally. Rule levels follow RFC 2119 usage: **MUST** / **MUST NOT** are gate- or review-blocking; **SHOULD** needs a stated reason to deviate; **MAY** is discretionary.
 
 ## Faithfulness
 
 - The counterpart *MUST* say what the authored side says — no added behavior, prerequisites, warnings, version claims or examples, and no dropped ones. If the pair disagrees on substance, neither language wins by default: fix the side that is wrong, then bring the other along in the same change.
 - The counterpart *SHOULD* read as natural technical writing in its own language, not word-by-word gloss. Translate meaning, restructure sentences where the target grammar wants it, and keep the author's register — terse stays terse.
-- Constraint strength is part of the meaning. `必须` ↔ **MUST**, `不得` ↔ **MUST NOT**, `只能` ↔ **only / MUST … only**, `至少` ↔ **at least**, `结果未知` ↔ *result unknown* keep their force in both directions. A weakened or strengthened modal changes what the spec promises.
+- Constraint strength is part of the meaning. `必须` ↔ **MUST**, `须` on its own (as in 须为正数) ↔ **MUST**, `不得` ↔ **MUST NOT**, `只能` ↔ **only / MUST … only**, `至少` ↔ **at least**, `结果未知` ↔ *result unknown* keep their force in both directions. A weakened or strengthened modal changes what the spec promises.
+- `不能` has two senses; tell them apart before translating. A **prohibition** — a different implementation could do it and the spec forbids it — is **MUST NOT**. A **capability or default behaviour** — no implementation can, or it describes what the system simply does not do — is *cannot*. Test: ask whether another implementation could take that step. A `须` in the same sentence or a `不得` in the same paragraph usually marks the prohibitive sense.
+- `不应` / `不该` ↔ **should not**: expectation or disapproval, neither raised to MUST NOT nor flattened into plain statement. `该不该` (whether it should) is a question phrase, not a strength word.
+- **MUST** / **MUST NOT** / **SHOULD** in a constraint are always capitalised. Lower-case *must* is an ordinary English verb and carries no normative force; rendering `必须` as *requires*, *is not* or *is expected to* is a weakening too. Match case-sensitively when checking.
+- Capital letters belong in the constraint text itself. A document title, a scenario title (the front matter `title` and the H1), a section heading or a lead-in sentence **summarises** a constraint: use lower-case *must* / *should not*, or no modal. A capitalised modal in a title reads as a second constraint. The normative force lives in the constraint being summarised.
 - An undecided proposal stays undecided. Where the source describes something not yet settled, the counterpart MUST NOT present it as a current commitment; it keeps the source's status or names it explicitly as pending decision.
 
 ## Voice
@@ -32,7 +36,7 @@ The pairing gate checks heading depths, fenced code blocks, table row and column
 
 ## Terminology
 
-- [terminology.md](terminology.md) is the source of truth in both directions. Before translating, load it; every listed term MUST follow its row. For engine-side terms, the sibling `anywhere-harness` repository terminology outranks it.
+- [terminology.md](terminology.md) is the source of truth in both directions. Before translating, load it; every listed term MUST follow its row. Existing spec wording in [`semantic/wording.md`](../../../../semantic/wording.md) outranks it.
 - For a Chinese target, an unlisted technical term MAY use an established rendering from a major Chinese-language OSS or vendor source. Without such precedent it MUST stay in English and be listed as a pending term with a suggested rendering.
 - For an English target, use the established English technical term. If the source term has no unambiguous equivalent, preserve it with a short explanatory gloss and list it as pending. Neither direction may invent a rendering inline; a decided term enters terminology.md in the same change or a follow-up.
 - Retired product names never appear. Where the source leans on one, the counterpart uses the generic term from the retired-names table in terminology.md.

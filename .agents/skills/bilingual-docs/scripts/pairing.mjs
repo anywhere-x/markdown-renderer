@@ -81,14 +81,23 @@ export function renderRecord(anchor, record) {
   ].join("\n");
 }
 
-/** Find the language switcher right after the H1. Returns the document with the switcher paragraph removed when found. */
+/** Find the language switcher: right after the H1, or — in a document that has no H1 — right after the front matter and
+ * before the first heading. Returns the document with the switcher paragraph removed when found.
+ *
+ * A scenario story carries its title in the front matter and need not repeat it as an H1, so "after the H1" alone would
+ * rule out a legal document shape. The switcher must be the first block of the body either way. */
 export function stripSwitcher(text, target) {
   const body = text.replace(/\r\n/g, "\n");
-  const h1 = /^(# .+)\n/m.exec(body);
-  if (!h1) return { ok: false, body };
-  const head = body.slice(0, h1.index + h1[0].length);
-  const rest = body.slice(h1.index + h1[0].length);
-  const para = /^\s*\n((?:[^\n]+\n)+)/.exec(rest)?.[1] ?? "";
+  const frontMatter = /^---\n[\s\S]*?\n---\n/.exec(body);
+  const afterFrontMatter = frontMatter ? frontMatter[0].length : 0;
+  const h1 = /^# .+\n/m.exec(body);
+  // the body starts after the front matter; an H1 counts only when it is the first block after it
+  // an H1 leads the body when nothing but whitespace sits between the front matter (or the start) and it
+  const h1Leads = !!h1 && !body.slice(afterFrontMatter, h1.index).trim();
+  const head = h1Leads ? body.slice(0, h1.index + h1[0].length) : body.slice(0, afterFrontMatter);
+  const rest = body.slice(head.length);
+  // the first block after the head: either after a blank line, or — when the head is empty — the opening line itself
+  const para = /^\s*\n((?:[^\n]+\n)+)/.exec(rest)?.[1] ?? (head === "" ? /^((?:[^\n]+\n)+)/.exec(rest)?.[1] ?? "" : "");
   const trimmed = para.trim();
   const name = target.split("/").pop();
   const ok = trimmed === `[English](${name}) | 中文` || trimmed === `English | [中文](${name})`;
@@ -127,6 +136,40 @@ export function syncAnchors(en, zh) {
     out.push(line);
   }
   return out.join("\n");
+}
+
+/** The language switcher line of one side. Its text follows from the file name alone: nothing in it is a judgement,
+ * so it is written by --write rather than by hand.
+ * @param target The file the switcher points at: the OTHER side of the pair.
+ * @param side "en" renders `English | [中文](target)`; "zh" renders `[English](target) | 中文`. */
+export function switcherLine(target, side) {
+  const name = target.split("/").pop();
+  return side === "en" ? `English | [中文](${name})` : `[English](${name}) | 中文`;
+}
+
+/** Insert the language switcher where the gate looks for it: right after an H1 that leads the body, otherwise right
+ * after the front matter. An existing switcher is moved to that position, never duplicated.
+ * @returns The text with the switcher in place, or the input unchanged when it is already there. */
+export function ensureSwitcher(text, target, side) {
+  const line = switcherLine(target, side);
+  // drop every existing switcher line (and the blank line that followed it), keeping all other lines; whether an H1
+  // leads the body is judged on what remains, so a switcher sitting in front of the H1 is moved behind it
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const kept = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (lines[i].trim() === line) { if (lines[i + 1] === "") i += 1; continue; }
+    kept.push(lines[i]);
+  }
+  const closing = kept[0] === "---" ? kept.indexOf("---", 1) : -1;   // last line of the front matter
+  const h1 = kept.findIndex((l) => l.startsWith("# "));
+  const h1Leads = h1 >= 0 && kept.slice(closing + 1, h1).every((l) => l === "");
+  // the switcher goes after the leading H1, otherwise after the front matter; with neither there is nothing to anchor to
+  const anchorLine = h1Leads ? h1 : closing;
+  if (anchorLine < 0) return text;
+  const out = [...kept.slice(0, anchorLine + 1), "", line, ""];
+  const rest = kept.slice(anchorLine + 1);
+  while (rest.length && rest[0] === "") rest.shift();
+  return [...out, ...rest].join("\n");
 }
 
 /** GitHub's implicit ids for every heading of a document, in order: the slug, then `-1`, `-2`, … for repeats. */

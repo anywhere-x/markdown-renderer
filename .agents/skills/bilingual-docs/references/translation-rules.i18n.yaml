@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs --write .agents/skills/bilingual-docs/references/translation-rules.md
 /translation-rules:
-  en: 886da90db891d06c
-  zh: f7c4236354c8cc20
+  en: 4b72fe62334ea81d
+  zh: e9278f68d605d5fd
 /translation-rules/faithfulness:
-  en: 8073126049a36d5e
-  zh: 55ca52406edd7541
+  en: be00bc76f0d8da5c
+  zh: bdd038878ce2b3f5
 /translation-rules/voice:
   en: 13b820546b8f6909
   zh: 0a84017742c3065a
@@ -15,8 +15,8 @@
   en: 4086cad15ed37a9c
   zh: a607e2d1061be61f
 /translation-rules/terminology:
-  en: 8b67c861f48a454b
-  zh: 59ce7ceaa15ba4e8
+  en: b89734ca2e6aac9f
+  zh: 703cdd3a1ec446d7
 /translation-rules/typography:
   en: 5968e3e39ab8b8b6
   zh: 58bf4c0e6f70cc08

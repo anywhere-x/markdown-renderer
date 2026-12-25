@@ -102,29 +102,49 @@ export function blocks(text) {
 /** Link targets inside one text chunk, in order. Reference uses resolve against the given definitions. */
 function linksIn(body, definitions) {
   const found = [];
-  for (const m of body.matchAll(INLINE_LINK)) found.push(m[3].replace(/^<|>$/g, ""));
-  for (const m of body.matchAll(AUTOLINK)) found.push(m[1]);
-  for (const m of body.matchAll(REFERENCE_USE)) {
+  // A link written inside inline code is an example of the notation, not a link: `` `[English](foo.md) | 中文` `` in the
+  // rules documents shows the shape of a switcher. Strip code spans before looking for links.
+  const text = body.replace(/`[^`\n]*`/g, "");
+  for (const m of text.matchAll(INLINE_LINK)) found.push(m[3].replace(/^<|>$/g, ""));
+  for (const m of text.matchAll(AUTOLINK)) found.push(m[1]);
+  for (const m of text.matchAll(REFERENCE_USE)) {
     const id = (m[2] || m[1]).toLowerCase();
     if (definitions.has(id)) found.push(definitions.get(id));
   }
   return found;
 }
 
+/** Front-matter fields that are machine contract values, one string per line, in file order.
+ *
+ * `title` and `description` are prose and are translated; every other field is a contract value — a scenario's `id`,
+ * `proves` and `edge`, a specification's `artifact` and `carrier`. Those MUST be byte-identical on both sides, and a
+ * difference here is never a translation choice: it changes which constraints a scenario claims to prove. */
+const PROSE_FRONT_MATTER = new Set(["title", "description"]);
+export function machineFrontMatter(text) {
+  const body = text.replace(/\r\n/g, "\n");
+  if (!body.startsWith("---\n")) return [];
+  const end = body.indexOf("\n---\n", 4);
+  if (end < 0) return [];
+  return body.slice(4, end).split("\n").filter((line) => line.trim() && !PROSE_FRONT_MATTER.has(line.split(":")[0]));
+}
+
 /**
  * The ordered structural signature of one document.
- * Headings → depths; code → `` ```info\nbody ``; tables → `rows x columns`; lists → kind, start, item count; links → every target.
+ * Front matter → its contract-valued fields; headings → depths; code → `` ```info\nbody ``; tables → `rows x columns`; lists → kind, start, item count; links → every target.
  */
 export function signature(text) {
   const list = blocks(text);
   const definitions = new Map(list.filter((b) => b.type === "definition").map((b) => [b.id, b.target]));
-  const sig = { headings: [], code: [], tables: [], lists: [], links: [] };
+  const sig = { frontMatter: machineFrontMatter(text), headings: [], code: [], tables: [], lists: [], links: [] };
   for (const b of list) {
     switch (b.type) {
       case "heading": sig.headings.push(b.depth); break;
       case "code": sig.code.push("```" + b.info + "\n" + b.text); break;
-      case "table": sig.tables.push(`${b.rows}x${b.columns}`); break;
-      case "list": sig.lists.push(b.ordered ? `ordered:start=${b.start}:items=${b.items}` : `bullet:items=${b.items}`); break;
+      // Links are collected from every block that carries prose — paragraphs, list items and table cells alike. A
+      // cross-reference inside a constraint line is a list item; inside a chapter table it is a table cell. Leaving
+      // those two out hid most of a specification's links from the locale and target checks.
+      case "table": sig.tables.push(`${b.rows}x${b.columns}`); sig.links.push(...linksIn(b.text, definitions)); break;
+      case "list": sig.lists.push(b.ordered ? `ordered:start=${b.start}:items=${b.items}` : `bullet:items=${b.items}`); sig.links.push(...linksIn(b.text, definitions)); break;
       case "definition": break;
       default: sig.links.push(...linksIn(b.text, definitions));
     }

@@ -15,7 +15,7 @@ import { readdirSync, existsSync, readFileSync, statSync, writeFileSync } from "
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { resolveLang, withoutLangFlag } from "./lang.mjs";
 import { isDocumentLink, signature, slug } from "./structure.mjs";
-import { anchorIds, anchorOf, computeRecord, metaOf, parseRecord, readAt, renderRecord, scopePredicate, semanticTarget, stripSwitcher, syncAnchors, zhOf } from "./pairing.mjs";
+import { anchorIds, anchorOf, computeRecord, ensureSwitcher, metaOf, parseRecord, readAt, renderRecord, scopePredicate, semanticTarget, stripSwitcher, syncAnchors, zhOf } from "./pairing.mjs";
 
 // scripts/ -> bilingual-docs/ -> skills/ -> .agents/ -> repository root
 const root = resolve(import.meta.dirname, "..", "..", "..", "..");
@@ -75,10 +75,16 @@ if (writeMode) {
       if (anchors.length) fail(t.cannotRecord.replace("{file}", a).replace("{missing}", en === undefined ? a : zhOf(a)));
       continue;
     }
-    const synced = syncAnchors(en, zh);
+    // The language switcher is written on both sides: its text follows from the file name, so it is not left to be
+    // typed by hand. It goes after the leading H1, or after the front matter in a document without an H1.
+    const en2 = ensureSwitcher(en, zhOf(a), "en");
+    const zh2 = ensureSwitcher(zh, a, "zh");
+    const synced = syncAnchors(en2, zh2);
     let record;
-    try { record = renderRecord(a, computeRecord(en, synced, describe)); }
+    try { record = renderRecord(a, computeRecord(en2, synced, describe)); }
     catch (e) { fail(t.cannotRecord.replace("{file}", a).replace("{missing}", e.message)); }
+    if (en2 !== en) { writeFileSync(join(root, a), en2); console.log(t.switcherSynced.replace("{file}", a)); }
+    if (zh2 !== zh) { writeFileSync(join(root, zhOf(a)), zh2); }
     if (synced !== zh) { writeFileSync(join(root, zhOf(a)), synced); console.log(t.anchorsSynced.replace("{file}", zhOf(a))); }
     if (read(metaOf(a)) !== record) { writeFileSync(join(root, metaOf(a)), record); console.log(t.recorded.replace("{file}", metaOf(a))); written++; }
   }
@@ -137,6 +143,14 @@ for (const a of [...pairAnchors].sort()) {
       errors.push(t.diverges.replace("{file}", a).replace("{field}", name).replace("{n}", k + 1).replace("{en}", show(l[k])).replace("{zh}", show(r[k])));
       state.set(a, "out-of-sync");
     }
+  }
+  // Front matter: `title` and `description` are translated; every other field is a contract value and MUST be identical.
+  // A scenario's `proves` is what its binding digest is computed from, so a difference here silently re-points evidence.
+  const fi = s1.frontMatter.findIndex((v, k) => v !== s2.frontMatter[k]);
+  if (fi !== -1 || s1.frontMatter.length !== s2.frontMatter.length) {
+    const k = fi === -1 ? Math.min(s1.frontMatter.length, s2.frontMatter.length) : fi;
+    errors.push(t.diverges.replace("{file}", a).replace("{field}", t.frontMatterField).replace("{n}", k + 1).replace("{en}", show(s1.frontMatter[k])).replace("{zh}", show(s2.frontMatter[k])));
+    state.set(a, "out-of-sync");
   }
   // Links: compare the semantic target so each side may point at its own locale of the same paired document.
   const l1 = s1.links.map(semanticTarget);
@@ -229,11 +243,13 @@ function pairingMessages(lang) {
     enMissingSwitcher: "{file}：缺少语言切换行——没有指回 {target} 的链接",
     diverges: "{file} ↔ 中文版：第 {n} 个{field}两侧不一致：{en} 对 {zh}",
     linkTarget: "链接目标",
+    frontMatterField: "front matter 契约字段",
     wrongLocale: "{file}：链接 {target} 的语言不对；指向范围内配对文档时，英文侧用 .md，中文侧用 .zh.md",
     listSummary: "verify-translation-pairing：{ok} 个一致，{sync} 个未同步，{missing} 个缺失（范围内共 {total} 个）",
     namedPairsOk: "verify-translation-pairing：{n} 个指定配对一致；整库检查仍应在提交前运行。",
     allPairsOk: "verify-translation-pairing：范围内 {n} 个配对全部检查完毕，均一致。",
     anchorsSynced: "已同步锚点 {file}",
+    switcherSynced: "已写入语言切换行 {file}",
     danglingFragment: "{file}：链接 {target} 的锚点在目标文档的对应语言版本里不存在",
     missingAnchors: "{file}：缺少英文侧标题对应的锚点：{ids}（运行 --write 自动同步）",
     headingCountMismatch: "英文版有 {en} 个标题，中文版有 {zh} 个",
@@ -264,11 +280,13 @@ function pairingMessages(lang) {
     enMissingSwitcher: "{file}: missing language switcher — no link back to {target}",
     diverges: "{file} ↔ Chinese: {field} #{n} diverges between the pair: {en} vs {zh}",
     linkTarget: "link target",
+    frontMatterField: "front matter contract field",
     wrongLocale: "{file}: link {target} uses the wrong locale; English uses .md and Chinese uses .zh.md for in-scope paired documents",
     listSummary: "verify-translation-pairing: {ok} ok, {sync} out-of-sync, {missing} missing (of {total} in scope)",
     namedPairsOk: "verify-translation-pairing: {n} named pair(s) consistent; the corpus-wide check still runs before a push.",
     allPairsOk: "verify-translation-pairing: {n} pair(s) checked across all in-scope documentation, all consistent.",
     anchorsSynced: "anchors synced {file}",
+    switcherSynced: "wrote the language switcher of {file}",
     danglingFragment: "{file}: link {target} uses a fragment the target document does not expose in that language",
     missingAnchors: "{file}: missing anchors for English headings: {ids} (run --write to sync)",
     headingCountMismatch: "{en} heading(s) in the English side but {zh} in the Chinese side",

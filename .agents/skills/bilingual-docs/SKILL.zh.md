@@ -63,6 +63,7 @@ description: 双语文档配对：公开文档以 foo.md（英文）+ foo.zh.md�
 | `npm run check:i18n` | 检查范围内全部配对 | 有违规退出 1 |
 | `npm run test:i18n` | 门禁自身的行为测试 | 有失败退出 1 |
 | `node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs <配对…>` | 只查指定的配对（任一文件或词干） | 有违规退出 1 |
+| `node .agents/skills/bilingual-docs/scripts/audit-translation.mjs <配对… \| --manifest [--strength]` | 门禁之外：edge 表逐字节一致（判定）；机器 token 在英文侧都在（供判断）；加 `--strength` 列出每条约束两侧的情态词，供人阅读 | 仅 edge 行有差异时退出 1 |
 | 同上 `--list` | 列出缺失 / 未同步 / 一致 | **永远 0**，不能当通过依据 |
 | 同上 `--write <配对…>` | 记录你已确认一致的配对 | 不带配对拒绝运行 |
 | 同上 `--write --all` | 重新记录全部完整配对 | — |

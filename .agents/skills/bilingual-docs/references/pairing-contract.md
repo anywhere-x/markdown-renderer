@@ -30,6 +30,7 @@ npm run check:i18n                                              # every in-scope
 node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs <pair…>             # only the named pairs (any file of a pair, or its stem)
 node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs --list              # missing / out-of-sync / ok for the whole corpus; never fails
 node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs --write <pair…>     # record the named pairs you confirmed
+node .agents/skills/bilingual-docs/scripts/audit-translation.mjs --manifest [--strength]    # edge tables byte-identical (verdict); machine tokens present (judge); modals listed for reading
 npm run test:i18n                                               # the gate's own behaviour tests
 ```
 

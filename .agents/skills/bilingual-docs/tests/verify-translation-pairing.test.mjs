@@ -2,9 +2,9 @@
  * gate must reject. Each case builds a throwaway repository so nothing here reads or writes the real corpus. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { spawnSync } from "node:child_process";
 import { signature, sections, slug } from "../scripts/structure.mjs";
 import { anchorIds, anchorOf, computeRecord, implicitIds, parseRecord, scopePredicate, stripSwitcher, syncAnchors } from "../scripts/pairing.mjs";
@@ -448,4 +448,170 @@ test("every message the gate formats exists in both language tables, so no diagn
   const r = f.run("--write", "docs/doc.md");
   assert.equal(r.status, 2, r.stderr);
   assert.match(r.stderr, /heading|标题/);
+});
+
+test("language resolution: an empty variable does not end the chain; an unknown locale falls back; only an explicit --lang may fail", async () => {
+  const { resolveLang } = await import("../scripts/lang.mjs");
+  // the chain is --lang → DEVELOP_HARNESS_LANG → ANYWHERE_LANG → LANG; an empty or blank value means "not set"
+  assert.equal(resolveLang([], { DEVELOP_HARNESS_LANG: "", ANYWHERE_LANG: "", LANG: "en_US.UTF-8" }), "en");
+  assert.equal(resolveLang([], { DEVELOP_HARNESS_LANG: "  ", LANG: "en_GB.UTF-8" }), "en");
+  assert.equal(resolveLang([], { DEVELOP_HARNESS_LANG: "en", LANG: "zh_CN.UTF-8" }), "en", "the first set variable wins");
+  assert.equal(resolveLang([], { ANYWHERE_LANG: "zh-CN", LANG: "en_US.UTF-8" }), "zh-CN");
+  // C, C.UTF-8, POSIX and an unrecognised locale from the environment all mean "use the default", without an error
+  for (const locale of ["C", "C.UTF-8", "POSIX", "xx_YY.UTF-8", ""]) assert.equal(resolveLang([], { LANG: locale }), "zh-CN", `LANG=${locale}`);
+  assert.equal(resolveLang([], {}), "zh-CN");
+  // an explicit --lang must name a supported tag and is the only way to make resolution fail
+  assert.equal(resolveLang(["--lang", "en"], {}), "en");
+  assert.equal(resolveLang(["--lang", "zh-CN"], { LANG: "en_US.UTF-8" }), "zh-CN", "the flag outranks the environment");
+  assert.throws(() => resolveLang(["--lang", "fr"], {}), /unsupported language/);
+});
+
+test("language switcher: after the H1, or right after the front matter when the document has no H1", async () => {
+  const { stripSwitcher } = await import("../scripts/pairing.mjs");
+  const sw = "[English](s.md) | 中文", T = "s.md";
+  // A scenario story carries its title in the front matter and need not repeat it as an H1; both shapes are legal,
+  // and in both the switcher must be the first block of the body.
+  const shapes = [
+    ["H1 then switcher", `# T\n\n${sw}\n\n## A\n`, true],
+    ["front matter + H1 + switcher", `---\nid: s\n---\n\n# T\n\n${sw}\n\n## A\n`, true],
+    ["front matter, no H1, switcher first", `---\nid: s\n---\n\n${sw}\n\n## A\n`, true],
+    ["no H1, no front matter, switcher leads", `${sw}\n\n## A\n`, true],
+    ["front matter, no H1, switcher is not first", `---\nid: s\n---\n\nintro\n\n${sw}\n`, false],
+    ["front matter, no H1, no switcher", `---\nid: s\n---\n\n## A\n`, false],
+    ["H1 buried under text does not lead", `intro\n\n# T\n\n${sw}\n`, false],
+    ["switcher pointing elsewhere", `# T\n\n[English](other.md) | 中文\n`, false],
+  ];
+  for (const [name, text, expected] of shapes) {
+    const { ok, body } = stripSwitcher(text, T);
+    assert.equal(ok, expected, name);
+    // when the switcher is accepted it is removed and nothing else is
+    if (expected) { assert.ok(!body.includes("[English]"), `${name}: switcher removed`); assert.ok(body.endsWith("## A\n"), `${name}: body intact`); }
+  }
+  // the front matter itself is never touched
+  const { body } = stripSwitcher(`---\nid: s\nproves: [X-01]\n---\n\n${sw}\n\n## A\n`, T);
+  assert.ok(body.startsWith("---\nid: s\nproves: [X-01]\n---\n"), "front matter preserved");
+});
+
+test("links inside list items and table cells are checked; a link quoted in inline code is an example, not a link", async () => {
+  const { signature } = await import("../scripts/structure.mjs");
+  // A specification's cross-references sit in constraint lines (list items) and chapter tables (cells). Both must be seen.
+  assert.deepEqual(signature("- see [a](a.md)\n- and [b](b.zh.md)\n").links, ["a.md", "b.zh.md"]);
+  assert.deepEqual(signature("| what | where |\n|---|---|\n| [a](a.md) | [b](b.md) |\n").links, ["a.md", "b.md"]);
+  // The rules documents show the switcher's shape in inline code; that is notation, not a link to a file named foo.
+  assert.deepEqual(signature("- the switcher `[English](foo.md) | 中文` comes first\n").links, []);
+  assert.deepEqual(signature("- `English | [中文](foo.zh.md)` then [real](real.md)\n").links, ["real.md"]);
+});
+
+test("front matter: contract-valued fields are compared, the translated title and description are not", async () => {
+  const { signature, machineFrontMatter } = await import("../scripts/structure.mjs");
+  // A scenario's id / proves / edge are machine contract values; proves feeds the binding digest, so a difference
+  // between the two sides silently re-points evidence. title and description are prose and are translated.
+  const en = "---\nid: s\ntitle: Title\nproves: [A-01, B-02]\nedge: [地基：x]\n---\n\n# Title\n\nbody\n";
+  const zh = "---\nid: s\ntitle: 译名\nproves: [A-01, B-02]\nedge: [地基：x]\n---\n\n# 译名\n\nbody\n";
+  assert.deepEqual(signature(en).frontMatter, signature(zh).frontMatter, "a translated title alone is not a difference");
+  assert.deepEqual(machineFrontMatter(en), ["id: s", "proves: [A-01, B-02]", "edge: [地基：x]"]);
+  assert.notDeepEqual(signature(en).frontMatter, signature(zh.replace("[A-01, B-02]", "[A-01]")).frontMatter, "a proves entry dropped");
+  assert.notDeepEqual(signature(en).frontMatter, signature(zh.replace("edge: [地基：x]", "edge: undefined")).frontMatter, "edge written as the literal undefined");
+  assert.notDeepEqual(signature(en).frontMatter, signature(zh.replace("id: s", "id: t")).frontMatter, "id renamed on one side only");
+  const skill = "---\nname: x\ndescription: Prose\n---\n", skillZh = "---\nname: x\ndescription: 散文\n---\n";
+  assert.deepEqual(signature(skill).frontMatter, signature(skillZh).frontMatter, "a skill description is prose too");
+  assert.deepEqual(machineFrontMatter("# no front matter\n"), []);
+  assert.deepEqual(machineFrontMatter("---\nunterminated\n"), []);
+});
+
+test("audit-translation: an edge row that differs is the one verdict; tokens and modals are listed for a reader", async (t) => {
+  // `t` is the test context: the temporary directory is removed when the test ends, however it ends.
+  const { spawnSync } = await import("node:child_process");
+  const script = join(repo, ".agents/skills/bilingual-docs/scripts/audit-translation.mjs");
+  const run = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+    const dir = mkdtempSync(join(tmpdir(), "audit-translation-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const pair = (name, en, zh) => { writeFileSync(join(dir, name + ".md"), en); writeFileSync(join(dir, name + ".zh.md"), zh); return join(dir, name + ".md"); };
+  const edge = "| 场景 | 必须结果 | 约束 |\n|---|---|---|\n| 写入“未声明”的键 | 拒绝 | TL-01 |\n";
+  const body = (table) => `# T\n\n## 异常和边界场景\n\n${table}\n`;
+  // 1. identical edge rows and no machine token missing: nothing to report, exit 0
+  let r = run(pair("same", body(edge), body(edge)));
+  assert.equal(r.status, 0, r.stdout); assert.match(r.stdout, /1 pair\(s\) audited$/m);
+  // 2. one byte of the edge table changed — a curly quote typed as a straight one — exit 1 and both rows are shown
+  r = run(pair("curved", body(edge.replace(/“未声明”/, '"未声明"')), body(edge)));
+  assert.equal(r.status, 1); assert.match(r.stdout, /EDGE\s+.*edge row 3 differs/);   // rows 1–2 are the header and the separator assert.match(r.stdout, /"未声明"/); assert.match(r.stdout, /“未声明”/);
+  // 3. a row dropped on the English side
+  r = run(pair("dropped", body("| 场景 | 必须结果 | 约束 |\n|---|---|---|\n"), body(edge)));
+  assert.equal(r.status, 1); assert.match(r.stdout, /3 rows in Chinese and 2 in English/);   // the English table keeps its header and separator
+  // 4. a machine token left out with its whole sentence: listed to judge, does NOT fail the run
+  const zhC = "# T\n\n- **TL-16** 解析时每个文件头的下一行若是 `@@`，只忽略这一行。上限为 600000 毫秒。\n";
+  r = run(pair("token-ok", "# T\n\n- **TL-16** When parsing, a `@@` directly after a file header is ignored. The limit is 600000 ms.\n", zhC));
+  assert.equal(r.status, 0); assert.doesNotMatch(r.stdout, /TOKEN/);
+  r = run(pair("token-gone", "# T\n\n- **TL-16** When parsing, a `@@` directly after a file header is ignored.\n", zhC));
+  assert.equal(r.status, 0, "an absent token is for judgement, not a failure"); assert.match(r.stdout, /TOKEN\s+.*"600000 毫秒"/);
+  // 5. strength is listed only on request, and is never called a reversal
+  const strengthPair = pair("strength", "# T\n\n- **TL-16** The parser MUST ignore a bare marker.\n", "# T\n\n- **TL-16** 解析器不得忽略裸标记。\n");
+  r = run(strengthPair);
+  assert.equal(r.status, 0); assert.match(r.stdout, /1 constraints carry a modal \(add --strength/); assert.doesNotMatch(r.stdout, /REVERSE|WEAK/);
+  r = run(strengthPair, "--strength");
+  assert.equal(r.status, 0); assert.match(r.stdout, /# strength/); assert.match(r.stdout, /zh \{"prohibit":1\}/); assert.match(r.stdout, /en \{"oblige":1\}/); assert.doesNotMatch(r.stdout, /REVERSE|WEAK/);
+  // 6. a pair without its Chinese side, and a usage error
+  writeFileSync(join(dir, "lonely.md"), "# T\n");
+  r = run(join(dir, "lonely.md")); assert.equal(r.status, 0); assert.match(r.stdout, /MISSING\s+.*lonely\.md: no Chinese side/);
+  assert.equal(run().status, 2);
+  // 7. --manifest audits exactly what the verifier considers paired: the same predicate, the same exclusions. The
+  //    expected count comes from that predicate, not from the verifier's console output, which carries violations
+  //    whenever the corpus happens to be mid-migration and is no business of this test. The repo root is four levels
+  //    above the script; getting that wrong once made this mode scan a directory that does not exist.
+  const { scopePredicate } = await import("../scripts/pairing.mjs");
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name === "node_modules" || e.name === ".git" || e.name === "target" || e.name === "dist" || e.name === ".harness" ? [] : e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
+  const manifest = JSON.parse(readFileSync(join(repo, ".agents/skills/bilingual-docs/scripts/translation-pairing.manifest.json"), "utf8"));
+  const inScope = scopePredicate(manifest);
+  const probe = ".agents/skills/bilingual-docs/tests/.switcher-probe/";
+  const paired = walk(repo).map((f) => relative(repo, f).split(sep).join("/"))
+    .filter((f) => !f.startsWith(probe) && inScope(f) && existsSync(join(repo, f.replace(/\.md$/, ".zh.md")))).length;
+  r = run("--manifest");
+  assert.equal(r.status, 0, r.stdout);
+  // the summary is the LAST line and opens with the count; TOKEN findings may precede it and modal counts may follow it
+  const last = r.stdout.trimEnd().split("\n").at(-1);
+  assert.ok(last.startsWith(`${paired} pair(s) audited`), `audits exactly the ${paired} pairs the verifier counts; last line was:\n${last}`);
+  assert.doesNotMatch(r.stdout, /MISSING/, "bilingual-by-construction tables are excluded, not unpaired");
+});
+
+test("--write puts the language switcher on both sides; nobody has to type it", async (t) => {
+  const { spawnSync } = await import("node:child_process");
+  const { ensureSwitcher } = await import("../scripts/pairing.mjs");
+  // The switcher's text follows from the file name, so it is the tool's to write. A hand-typed one was a trap on
+  // every migration: pointed at the wrong side, put before the H1 on one side and after it on the other, or forgotten.
+  const zhSwitcher = (name) => `[English](${name}) | 中文`, enSwitcher = (name) => `English | [中文](${name})`;
+  // position: after an H1 that leads the body, otherwise after the front matter; an existing one is moved, not duplicated
+  const moved = ensureSwitcher(`---\nid: s\n---\n\n${zhSwitcher("s.md")}\n\n# T\n\n## 经过\n`, "s.md", "zh").split("\n");
+  assert.equal(moved.indexOf(zhSwitcher("s.md")), moved.findIndex((l) => l.startsWith("# ")) + 2, "a switcher in front of the H1 moves behind it");
+  const fresh = ensureSwitcher(`---\nid: s\n---\n\n## 经过\n`, "s.md", "zh").split("\n");
+  assert.deepEqual(fresh.slice(3, 6), ["", zhSwitcher("s.md"), ""], "no H1: right after the front matter, blank line either side");
+  const once = ensureSwitcher(`---\nid: s\n---\n\n# T\n\n## 经过\n`, "s.md", "zh");
+  assert.equal(ensureSwitcher(once, "s.md", "zh"), once, "idempotent");
+  assert.equal(ensureSwitcher("intro\n\n## A\n", "s.md", "zh"), "intro\n\n## A\n", "nothing to anchor to: left alone");
+  assert.equal(ensureSwitcher("---\nid: s\n---\n\n# T\n\n## A\n", "s.zh.md", "en").split("\n")[6], enSwitcher("s.zh.md"), "the English side points at the Chinese file");
+  // end to end through --write: a fresh pair with no switcher typed by anyone comes out paired and consistent
+  const dir = mkdtempSync(join(tmpdir(), "switcher-write-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const repoDir = join(repo, ".agents/skills/bilingual-docs/tests/.switcher-probe");
+  mkdirSync(repoDir);
+  t.after(() => rmSync(repoDir, { recursive: true, force: true }));
+  const manifestPath = join(repo, ".agents/skills/bilingual-docs/scripts/translation-pairing.manifest.json");
+  const before = readFileSync(manifestPath, "utf8");
+  t.after(() => writeFileSync(manifestPath, before));
+  const rel = ".agents/skills/bilingual-docs/tests/.switcher-probe/p";
+  const entry = rel + ".md";
+  const manifest = JSON.parse(before);
+  manifest.scope.push(entry);
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+  writeFileSync(join(repo, entry), "---\nid: p\ntitle: T\n---\n\n# T\n\n## When\n\nx\n");
+  writeFileSync(join(repo, rel + ".zh.md"), "---\nid: p\ntitle: 译\n---\n\n# 译\n\n## 经过\n\nx\n");
+  const run = (...a) => spawnSync(process.execPath, [join(repo, ".agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs"), ...a], { encoding: "utf8" });
+  const w = run("--write", entry);
+  assert.equal(w.status, 0, w.stdout + w.stderr);
+  const en = readFileSync(join(repo, entry), "utf8").split("\n"), zh = readFileSync(join(repo, rel + ".zh.md"), "utf8").split("\n");
+  // index by content, not by a hand-counted line number: the switcher sits two lines after the H1 (H1, blank, switcher)
+  const after = (lines, line) => { const i = lines.indexOf(line); return i >= 0 && lines[i - 1] === "" && lines[i - 2].startsWith("# ") && lines[i + 1] === ""; };
+  assert.ok(after(en, enSwitcher("p.zh.md")), `--write wrote the English switcher after the H1; got ${JSON.stringify(en.slice(4, 9))}`);
+  assert.ok(after(zh, zhSwitcher("p.md")), `--write wrote the Chinese switcher after the H1, pointing at the English file; got ${JSON.stringify(zh.slice(4, 9))}`);
+  assert.equal(run(entry).status, 0, "the pair then passes the gate with no switcher ever typed");
+  void dir;
 });
