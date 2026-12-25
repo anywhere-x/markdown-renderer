@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for docs/integration/integration-guide.md (.agents/skills/bilingual-docs/SKILL.md): per heading section,
+# a hash of its English and Chinese prose outside code blocks.
+# After editing either side, bring the other along and re-record with:
+#   node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs --write docs/integration/integration-guide.md
+/integration-guide:
+  en: ba01395fdb86268b
+  zh: f35e45f5528daa4d
+/integration-guide/1-creating-a-renderer:
+  en: da62bcf7ccbd529f
+  zh: fb5d8028c2893570
+/integration-guide/2-registering-components:
+  en: 3d032646f1bd789e
+  zh: 84da661eec11c691
+/integration-guide/3-file-references-createfilerefcomponent--createfilescomponent:
+  en: 76131d0618557685
+  zh: 9765953150f60962
+/integration-guide/4-rendering-code-on-its-own-rendercode-and-rendercodecard:
+  en: a5e39928e4af1191
+  zh: 13b20b799032bf5b
+/integration-guide/5-security:
+  en: 04c52da49eff0666
+  zh: 34ca6a30a846aad8
+/integration-guide/6-styles:
+  en: 5944d7a50318be7f
+  zh: d69a52e71615bd32
+/integration-guide/glossary:
+  en: b6abfc19bee32ebf
+  zh: 77613a17e0617d93

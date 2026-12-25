@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (.agents/skills/bilingual-docs/SKILL.md): per heading section,
+# a hash of its English and Chinese prose outside code blocks.
+# After editing either side, bring the other along and re-record with:
+#   node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs --write README.md
+/anywhere-xmarkdown-renderer:
+  en: c8ac3ffb8149b7f7
+  zh: 54ec72a39b7bd558
+/anywhere-xmarkdown-renderer/quick-start:
+  en: c7d482f9398184a3
+  zh: 08af64c642d0633e
+/anywhere-xmarkdown-renderer/component-protocol:
+  en: f0b416db17f54d64
+  zh: 6fe067192c888969
+/anywhere-xmarkdown-renderer/optional-component-layer:
+  en: 3cdcff9f0f001e0c
+  zh: c1fb51291998be2d
+/anywhere-xmarkdown-renderer/copy-and-accessibility:
+  en: 0e75b1aac2193ad4
+  zh: a64d7cd640130f77
+/anywhere-xmarkdown-renderer/design-tokens:
+  en: e32cef56727d7722
+  zh: d878e54d1c98376d
+/anywhere-xmarkdown-renderer/streaming-api:
+  en: c71095d259530c15
+  zh: 3a4bd6b6d1d5bc91
+/anywhere-xmarkdown-renderer/security-rules-non-reversible:
+  en: b7f5a3568876d5eb
+  zh: d0d36ba912d32c9a
+/anywhere-xmarkdown-renderer/architecture:
+  en: 68a47d75928d0268
+  zh: 4523553dc7666998

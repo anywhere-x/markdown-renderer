@@ -1,0 +1,133 @@
+@import "./theme.css";
+@import "./hljs.css";
+@import "./code.css";
+@import "./dialog.css";
+@import "./optional.css";
+
+.md-renderer {
+    width: 100%;
+    height: 100%;
+    color: var(--md-color-text);
+    font-size: var(--md-font-size);
+    line-height: var(--md-line-height);
+}
+
+.md-renderer p {
+    margin-block-start: 3px;
+    margin-block-end: 3px;
+}
+
+.md-code-box {
+    margin-bottom: 8px;
+}
+
+.md-renderer h1 {
+    font-size: var(--md-font-size-h1);
+    font-weight: bold;
+    margin: 16px 0 12px;
+}
+
+.md-renderer > h1:first-child,
+.md-renderer > h2:first-child,
+.md-renderer > h3:first-child,
+.md-renderer > h4:first-child,
+.md-renderer > h5:first-child,
+.md-renderer > h6:first-child {
+    margin-top: 0;
+}
+
+.md-renderer h2,
+.md-renderer h3 {
+    font-size: var(--md-font-size-h2);
+    font-weight: bold;
+    line-height: 30px;
+    margin: 18px 0 8px;
+}
+
+.md-renderer h4,
+.md-renderer h5,
+.md-renderer h6 {
+    font-size: var(--md-font-size-h4);
+    font-weight: bold;
+    margin: 14px 0 4px;
+}
+
+.md-renderer ul,
+.md-renderer ol {
+    margin-bottom: 1em;
+    /* 为标记预留空间，不依赖宿主页面可能被 reset 清除的浏览器默认缩进。 */
+    padding-inline-start: 2em;
+    list-style-position: outside;
+}
+
+.md-renderer li p {
+    margin-bottom: 0;
+}
+
+/* 表格：外边框由容器统一提供（含圆角裁切），表格只画内部网格线，避免双线/切圆角 */
+.md-renderer table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.md-renderer th,
+.md-renderer td {
+    border: none;
+    border-right: var(--md-bd, 1px solid var(--md-color-border));
+    border-bottom: var(--md-bd, 1px solid var(--md-color-border));
+    padding: var(--md-table-cell-padding);
+    text-align: left;
+}
+
+/* 末列/末行去掉内侧边框：外圈由容器 border 承担，否则与容器边框叠成双线 */
+.md-renderer th:last-child,
+.md-renderer td:last-child {
+    border-right: none;
+}
+
+.md-renderer tbody tr:last-child th,
+.md-renderer tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.md-renderer th {
+    background: var(--md-color-bg-heavy);
+    font-weight: 600;
+}
+
+.md-renderer tr:hover td {
+    background: var(--md-color-bg-heavy);
+}
+
+.md-renderer .md-table-wrap {
+    border-radius: var(--md-radius);
+    margin: 8px 0;
+    position: relative;
+    /* 表格统一按表格令牌渲染：与 CSV 组件表格视觉一致，避免继承正文 14px 显得过大 */
+    font-size: var(--md-table-font-size);
+    line-height: var(--md-table-line-height);
+}
+
+/* 容器：整体外边框 + 圆角，滚动内容被圆角裁切 */
+.md-renderer .md-table-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: var(--md-bd, 1px solid var(--md-color-border));
+    border-radius: var(--md-radius);
+}
+
+.md-renderer .md-table-scroll table {
+    border: none;
+}
+
+/* 表格全屏弹窗：内容区留内边距，表格不贴弹窗边缘 */
+.md-table-dialog .md-dialog-container {
+    padding: var(--md-table-dialog-padding);
+    box-sizing: border-box;
+}
+
+/* 源码弹窗：代码区撑满内容宽度，四周留白 */
+.md-dialog-container > .md-code-detail {
+    margin: 0 16px 16px;
+}

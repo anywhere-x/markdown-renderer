@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for .agents/skills/bilingual-docs/references/translation-rules.md (.agents/skills/bilingual-docs/SKILL.md): per heading section,
+# a hash of its English and Chinese prose outside code blocks.
+# After editing either side, bring the other along and re-record with:
+#   node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs --write .agents/skills/bilingual-docs/references/translation-rules.md
+/translation-rules:
+  en: 886da90db891d06c
+  zh: f7c4236354c8cc20
+/translation-rules/faithfulness:
+  en: 8073126049a36d5e
+  zh: 55ca52406edd7541
+/translation-rules/voice:
+  en: 13b820546b8f6909
+  zh: 0a84017742c3065a
+/translation-rules/structure-preservation:
+  en: 4086cad15ed37a9c
+  zh: a607e2d1061be61f
+/translation-rules/terminology:
+  en: 8b67c861f48a454b
+  zh: 59ce7ceaa15ba4e8
+/translation-rules/typography:
+  en: 5968e3e39ab8b8b6
+  zh: 58bf4c0e6f70cc08
+/translation-rules/quality-bar:
+  en: ecb3a86829d7f81f
+  zh: 932c1f7a7aebb773
+/translation-rules/glossary:
+  en: 5c809267d66574f0
+  zh: 2a0cf7c559af9e53

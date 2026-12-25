@@ -1,0 +1,295 @@
+/* 代码卡片：单一表面 + 圆角，不用边框线分层 */
+.md-code-card {
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: var(--md-radius-xl);
+    position: relative;
+    font-size: var(--md-font-size-code);
+    background-color: var(--md-color-fence, var(--md-color-bg-heavy));
+    overflow: clip;
+    margin-bottom: 12px;
+}
+
+.md-code-header {
+    padding: 0 var(--md-code-header-padding-right) 0 var(--md-code-header-padding-left);
+    height: var(--md-code-header-height);
+    display: flex;
+    align-items: center;
+    gap: var(--md-code-header-gap);
+    font-size: var(--md-font-size);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+.md-fence-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-code-title-gap);
+    min-width: 0;
+    font-size: var(--md-font-size-s);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--md-color-text);
+    user-select: none;
+}
+
+.md-fence-title-icon {
+    display: inline-flex;
+    flex: none;
+    color: inherit;
+}
+
+.md-fence-title-icon svg {
+    width: var(--md-code-title-icon-size);
+    height: var(--md-code-title-icon-size);
+}
+
+.md-fence-title-lang {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.md-fence-actions {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 2px;
+    margin-left: auto;
+}
+
+/* 统一图标按钮：圆形、透明底、hover 浅色叠加 */
+.md-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--md-icon-btn-size);
+    height: var(--md-icon-btn-size);
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--md-color-text-light);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    user-select: none;
+}
+
+.md-icon-btn svg {
+    width: var(--md-icon-btn-icon-size);
+    height: var(--md-icon-btn-icon-size);
+    display: block;
+    overflow: visible;
+    pointer-events: none;
+}
+
+/* hidden 属性必须显式生效：类本身的 display:inline-flex 会盖过 UA 的 [hidden]{display:none} */
+.md-icon-btn[hidden] {
+    display: none;
+}
+
+.md-icon-btn:hover {
+    background: var(--md-color-hover, var(--md-color-bg-dark));
+    color: var(--md-color-text);
+}
+
+.md-icon-btn:focus-visible {
+    outline: 2px solid var(--md-color-primary);
+    outline-offset: 1px;
+}
+
+.md-icon-btn.is-copied {
+    color: var(--md-color-primary);
+}
+
+/* 分段切换（Code And Preview）：圆角矩形分段控件。
+   宽度推导：2(padding) + 18(tab) + 2(gap) + 18(tab) + 2(padding)，
+   高度与图标尺寸均由令牌控制，接入方可整体缩放。 */
+.md-code-seg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--md-seg-gap);
+    height: var(--md-seg-height);
+    padding: var(--md-seg-padding);
+    border-radius: var(--md-seg-radius);
+    background: var(--md-color-seg-bg);
+}
+
+.md-code-seg-thumb {
+    position: absolute;
+    top: var(--md-seg-padding);
+    left: var(--md-seg-padding);
+    width: var(--md-seg-tab-size);
+    height: var(--md-seg-tab-size);
+    /* 与轨道同心：外半径 - 内缩 */
+    border-radius: var(--md-seg-tab-radius);
+    background: var(--md-color-seg-thumb);
+    box-shadow: var(--md-seg-shadow);
+    transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+    pointer-events: none;
+}
+
+/* 滑到第二个 tab：tab 尺寸 + gap */
+.md-code-seg.is-code .md-code-seg-thumb {
+    transform: translateX(calc(var(--md-seg-tab-size) + var(--md-seg-gap)));
+}
+
+.md-code-tab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--md-seg-tab-size);
+    height: var(--md-seg-tab-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-seg-tab-radius);
+    background: transparent;
+    color: var(--md-color-text-ignore);
+    cursor: pointer;
+    transition: color 0.18s ease;
+}
+
+/* 覆盖 .md-icon-btn:hover 的背景层：hover 只改图标颜色，不叠背景（否则会盖住指示块） */
+.md-code-seg .md-code-tab:hover {
+    background: transparent;
+    color: var(--md-color-text-light);
+}
+
+.md-code-seg .md-code-tab--active,
+.md-code-seg .md-code-tab--active:hover {
+    color: var(--md-color-text);
+}
+
+.md-code-tab svg {
+    width: var(--md-seg-icon-size);
+    height: var(--md-seg-icon-size);
+    display: block;
+    pointer-events: none;
+}
+
+.md-code-tab:focus-visible {
+    outline: 2px solid var(--md-color-primary);
+    outline-offset: 1px;
+}
+
+.md-code-detail {
+    display: flex;
+    padding: 0;
+    font-size: var(--md-font-size-code);
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
+    max-height: var(--md-code-content-max-height);
+    overflow: hidden;
+}
+
+.md-code-content {
+    box-sizing: border-box;
+    padding: var(--md-code-content-padding);
+    white-space: pre !important;
+    max-height: var(--md-code-content-max-height);
+    overflow: auto;
+    line-height: var(--md-code-content-line-height);
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.md-code-content.hljs {
+    overflow: auto;
+}
+
+/* 代码区滚动条：细滚动条贴卡片配色；横竖滚动条交叉角必须透明 */
+.md-code-content {
+    scrollbar-width: thin;
+    scrollbar-color: var(--md-scroll-thumb) transparent;
+}
+
+.md-code-content::-webkit-scrollbar {
+    width: var(--md-scroll-size);
+    height: var(--md-scroll-size);
+}
+
+.md-code-content::-webkit-scrollbar-thumb {
+    background: var(--md-scroll-thumb);
+    border-radius: calc(var(--md-scroll-size) / 2);
+}
+
+.md-code-content::-webkit-scrollbar-thumb:hover {
+    background: var(--md-scroll-thumb-hover);
+}
+
+.md-code-content::-webkit-scrollbar-track,
+.md-code-content::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* 自动换行态（换行按钮切换） */
+.md-code-card.is-wrapped .md-code-content {
+    white-space: pre-wrap !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.md-code-content-wrap {
+    overflow: visible;
+}
+
+/* 预览态：组件异步渲染（mermaid/echarts）完成前先占住高度，
+   避免内容区从 0 突然撑开造成的"闪一下"；内容在占位高度内垂直居中。 */
+.md-code-content-wrap.is-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--md-code-preview-min-height);
+}
+
+.md-code-content-wrap.is-preview > div {
+    width: 100%;
+}
+
+.md-code-card--preview {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+/* ===== 流式未闭合代码块占位：16:9 点阵波动（零文案、无背景色） =====
+   容器只提供尺寸与圆角裁切；点与波形由 canvas 逐点绘制（见 ui/pending-wave.ts）。
+   节点由 Mounter 跨帧复用、不重插，因此动画连续。 */
+.md-pending {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--md-pending-ratio);
+    border-radius: var(--md-radius-xl);
+    overflow: hidden;
+    margin-bottom: var(--md-block-gap);
+}
+
+.md-pending-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* 减弱动效偏好：不播动画，点阵均匀静态显示 */
+@media (prefers-reduced-motion: reduce) {
+    .md-pending::before {
+        animation: none;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+}
+
+/* ===== 独立代码卡片（renderCodeCard）：由外部容器决定滚动与高度 ===== */
+.md-code-standalone.md-code-card {
+    margin-bottom: 0;
+}
+
+.md-code-standalone .md-code-detail,
+.md-code-standalone .md-code-content {
+    max-height: none;
+}
+
+.md-code-standalone .md-code-detail {
+    overflow: visible;
+}

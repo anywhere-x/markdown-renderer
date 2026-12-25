@@ -1,0 +1,13 @@
+{
+  "scope": [
+    "README.md",
+    "CONTRIBUTING.md",
+    "docs/",
+    ".agents/skills/bilingual-docs/"
+  ],
+  "excluded": [
+    ".agents/skills/bilingual-docs/references/terminology.md",
+    ".agents/skills/bilingual-docs/references/style-samples.md"
+  ],
+  "noSourceSwitcher": []
+}

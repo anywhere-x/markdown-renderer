@@ -1,0 +1,65 @@
+{
+  "name": "@anywhere-x/markdown-renderer",
+  "version": "0.1.8",
+  "license": "MIT",
+  "type": "module",
+  "description": "Headless streaming Markdown renderer: incremental rendering, custom components, zero built-in copy. Only renderCode is built in.",
+  "main": "dist/markdown-renderer.es.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/markdown-renderer.es.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "check:i18n": "node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs",
+    "test:i18n": "node --test .agents/skills/bilingual-docs/tests/*.test.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "highlight.js": "^11.11.1",
+    "json5": "^2.2.3",
+    "marked": "^16.3.0"
+  },
+  "peerDependencies": {
+    "echarts": ">=5",
+    "katex": ">=0.16",
+    "mermaid": ">=10",
+    "papaparse": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "echarts": {
+      "optional": true
+    },
+    "katex": {
+      "optional": true
+    },
+    "mermaid": {
+      "optional": true
+    },
+    "papaparse": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/papaparse": "^5.5.2",
+    "echarts": "^6.1.0",
+    "happy-dom": "^21.0.4",
+    "katex": "^0.19.1",
+    "mermaid": "^12.3.0",
+    "papaparse": "^5.7.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0",
+    "vite-plugin-dts": "^4.5.4",
+    "vitest": "^4.0.14"
+  }
+}

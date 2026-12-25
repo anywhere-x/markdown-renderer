@@ -1,0 +1,175 @@
+/*
+ * 设计令牌（Design Tokens）
+ *
+ * 所有颜色、字号、尺寸、间距都在这里集中定义，接入方覆盖 :root 上的变量即可整体换肤/调尺寸，
+ * 不需要改库源码，也不需要 !important。框架内部样式一律引用变量，不写魔法数字。
+ */
+:root {
+    /* light / dark；使用 light dark 时跟随系统。颜色仍可逐项覆盖。 */
+    /* ===== 颜色 ===== */
+    --md-color-primary: light-dark(#598ffa, #a6baff);
+    --md-color-error: light-dark(#ff4147, #ff8388);
+    --md-color-text: light-dark(#151515, #ededf2);
+    --md-color-text-heavy: light-dark(#020202, #ffffff);
+    --md-color-text-light: light-dark(#4c4c4c, #c1c1cd);
+    --md-color-text-ignore: light-dark(#858585, #a2a2b0);
+    --md-color-border: light-dark(#e1e1e1, #3b3b45);
+
+    --md-color-bg-light: light-dark(#ffffff, #1e1e23);
+    --md-color-bg: light-dark(#f7f7fa, #17171b);
+    --md-color-bg-heavy: light-dark(#f0f1f4, #27272e);
+    --md-color-bg-dark: light-dark(#dfdfe1, #363640);
+    --md-color-bg-mask: light-dark(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.65));
+
+    /* 在使用处派生，避免 :root 提前解析后阻断容器级变量覆盖。 */
+    --md-color-fence: initial;
+    --md-color-hover: initial;
+
+    /* 代码卡片的预览/代码分段切换：轨道底色与滑动指示块 */
+    --md-color-seg-bg: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06));
+    --md-color-seg-thumb: light-dark(#ffffff, #3b3b45);
+    --md-seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+
+    /* 浮动工具条（表格/图片/弹窗操作区） */
+    --md-chrome-bg: light-dark(rgba(255, 255, 255, 0.92), rgba(39, 39, 46, 0.96));
+    --md-chrome-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    --md-chrome-capsule-padding: 6px 12px;
+
+    /* 沉浸式内容（HTML 预览等）：点阵底纹 + 边缘渐隐，暗示特殊内容但不形成卡片框 */
+    --md-dot-color: light-dark(rgba(0, 0, 0, 0.13), rgba(232, 232, 242, 0.13));
+    --md-dot-size: 14px;
+    --md-dot-radius: 1px;
+    --md-dot-fade-start: 45%;
+    --md-dot-fade-end: 100%;
+
+    /* 流式未闭合代码块占位：16:9 点阵明暗波动（零文案、无背景色） */
+    --md-pending-ratio: 16 / 9;
+    /* 点色、点距、点半径：点固定在网格上，只变透明度 */
+    --md-pending-dot-color: light-dark(#121216, #e8e8f2);
+    --md-pending-dot-spacing: 18px;
+    --md-pending-dot-radius: 1.2px;
+    /* 暗区 / 亮区透明度：区间越大，明暗起伏越强 */
+    --md-pending-alpha-min: 0.06;
+    --md-pending-alpha-max: 0.5;
+    --md-pending-edge-opacity: 0.5;
+    --md-pending-duration: 2.8s;
+    /* 明暗映射锐度：越大亮暗分界越干脆 */
+    --md-pending-alpha-sharpness: 1.5;
+    /* 流动速度倍率 */
+    --md-pending-flow-speed: 1;
+
+    /* 块级元素之间的通用间距（表格/图表/公式） */
+    --md-block-gap: 8px;
+
+    --md-bd: initial; /* 缺省在使用处组合 --md-color-border */
+
+    /* 代码语法高亮 */
+    --md-hljs-fg: light-dark(#383a42, #d7dae0);
+    --md-hljs-comment: light-dark(#72747c, #969caa);
+    --md-hljs-keyword: light-dark(#a626a4, #c678dd);
+    --md-hljs-tag: light-dark(#e45649, #e06c75);
+    --md-hljs-literal: light-dark(#0184bb, #56b6c2);
+    --md-hljs-string: light-dark(#50a14f, #98c379);
+    --md-hljs-builtin: light-dark(#986801, #e5c07b);
+    --md-hljs-number: light-dark(#986801, #d19a66);
+    --md-hljs-title: light-dark(#4078f2, #61afef);
+
+    /* 图表系列默认色；内容显式指定的配色优先。 */
+    --md-chart-color-1: light-dark(#5470c6, #8da7ff);
+    --md-chart-color-2: light-dark(#629747, #91cc75);
+    --md-chart-color-3: light-dark(#bf902c, #fac858);
+    --md-chart-color-4: light-dark(#c75454, #ee8484);
+    --md-chart-color-5: light-dark(#4286a6, #73c0de);
+    --md-chart-color-6: light-dark(#8b65b5, #bd9ce9);
+
+    /* ===== 字号与行高 ===== */
+    --md-font-size: 14px;
+    --md-font-size-s: 12px;
+    --md-font-size-l: 16px;
+    --md-font-size-xs: 13px;
+    --md-font-size-h1: 24px;
+    --md-font-size-h2: 18px;
+    --md-font-size-h4: var(--md-font-size-l);
+    --md-font-size-code: var(--md-font-size-s);
+    /* 数学公式字号（KaTeX 相对单位，跟随正文字号缩放） */
+    --md-font-size-math: 1.1em;
+    --md-line-height: 2;
+
+    /* ===== 圆角 ===== */
+    --md-radius: 6px;
+    --md-radius-s: 4px;
+    --md-radius-l: 8px;
+    --md-radius-xl: 12px;
+    --md-radius-dialog: 16px;
+
+    /* ===== 滚动条 ===== */
+    --md-scroll-track: transparent;
+    --md-scroll-thumb: light-dark(#c8c8c8, #50505d);
+    --md-scroll-thumb-hover: light-dark(#bab9b9, #686878);
+    --md-scroll-size: 6px;
+
+    /* ===== 弹窗与加载 ===== */
+    --md-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+    /* 内容加载遮罩（产品侧接管 onPending 时可复用） */
+    --md-color-loading-mask: light-dark(rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.25));
+
+    /* ===== 代码卡片布局 ===== */
+    --md-code-header-height: 40px;
+    --md-code-header-padding-left: 16px;
+    --md-code-header-padding-right: 6px;
+    --md-code-header-gap: 8px;
+    --md-code-title-icon-size: 14px;
+    --md-code-title-gap: 6px;
+
+    /* 图标按钮（头部/弹窗/表格工具条共用一套尺寸） */
+    --md-icon-btn-size: 26px;
+    --md-icon-btn-icon-size: 15px;
+    --md-icon-btn-dialog-size: 28px;
+    --md-icon-btn-dialog-icon-size: 16px;
+    --md-icon-btn-toolbar-size: 24px;
+    --md-icon-btn-toolbar-icon-size: 14px;
+
+    /* 预览/代码分段切换 */
+    --md-seg-height: 22px;
+    --md-seg-padding: 2px;
+    --md-seg-gap: 2px;
+    --md-seg-radius: 6px;
+    --md-seg-tab-size: 18px;
+    --md-seg-tab-radius: 4px;
+    --md-seg-icon-size: 10px;
+
+    /* 代码内容区 */
+    --md-code-content-max-height: 400px;
+    --md-code-content-padding: 8px 16px 16px;
+    --md-code-content-line-height: 1.5;
+    --md-code-preview-min-height: 300px;
+
+    /* ===== 表格 ===== */
+    --md-table-cell-padding: 6px 12px;
+    --md-table-font-size: var(--md-font-size-s);
+    --md-table-line-height: 1.6;
+    --md-table-toolbar-offset: 8px;
+    --md-table-toolbar-padding: 3px;
+    --md-table-toolbar-gap: 3px;
+    --md-table-dialog-padding: 0 16px 16px;
+
+    /* ===== 弹窗 ===== */
+    --md-dialog-bar-padding: 12px 16px 8px;
+    --md-dialog-bar-gap: 4px;
+    --md-dialog-width: 70%;
+    --md-dialog-max-height: 75vh;
+    --md-dialog-large-width: 90%;
+    --md-dialog-large-height: 90%;
+    --md-dialog-shadow: var(--md-shadow);
+
+    /* ===== 可选组件 ===== */
+    --md-mermaid-padding-x: 20px;
+    --md-mermaid-padding-y: 16px;
+    --md-mermaid-max-height: 500px;
+    --md-mermaid-toolbar-bottom: 16px;
+    --md-mermaid-slider-width: 120px;
+}
+
+:where(.md-renderer, .md-dialog-wrap, .md-code-card, .md-code-detail) {
+    color-scheme: var(--md-color-scheme, inherit);
+}

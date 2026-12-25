@@ -1,0 +1,232 @@
+.md-mermaid-chart-area {
+    margin: var(--md-block-gap) 0;
+    padding: var(--md-mermaid-padding-y) var(--md-mermaid-padding-x);
+    box-sizing: border-box;
+}
+
+/* 全屏态铺满弹窗内容区：absolute 定位不参与内容高度计算，避免纵向滚动条；
+   缩放由手势/滑杆负责，不留内边距 */
+.md-mermaid-chart-area--fullscreen {
+    margin: 0;
+    padding: 0;
+}
+
+.md-mermaid-scale-toolbar {
+    position: absolute;
+    left: 50%;
+    bottom: var(--md-mermaid-toolbar-bottom);
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: var(--md-dialog-bar-gap);
+    padding: var(--md-chrome-capsule-padding);
+    background: var(--md-chrome-bg);
+    border-radius: 999px;
+    box-shadow: var(--md-chrome-shadow);
+    z-index: 10;
+}
+
+.md-mermaid-scale-slider {
+    width: var(--md-mermaid-slider-width);
+    accent-color: var(--md-color-primary);
+}
+
+/* ===== HTML 预览：完全融入文档流 ===== */
+
+/* iframe 无边框、无背景、无圆角，像直接长在渲染器里 */
+.md-html-frame {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color-scheme: var(--md-color-scheme, inherit);
+}
+
+/* HTML 内容按自身文档高度伸展：取消预览区的固定最小高度与居中 */
+.md-code-content-wrap.is-html-content {
+    display: block;
+    min-height: 0;
+}
+
+.md-code-content-wrap.is-html-content > div {
+    width: 100%;
+}
+
+/* 沉浸式卡片：默认零 UI，内容直接融入文档；
+   点阵底纹 + 边缘渐隐暗示"特殊内容"，但不形成可见的框。 */
+.md-code-card--immersive {
+    background: transparent;
+    border-radius: 0;
+    margin-bottom: var(--md-block-gap);
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+}
+
+.md-code-card--immersive::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: var(--md-radius);
+    background-image: radial-gradient(
+        circle,
+        var(--md-dot-color) var(--md-dot-radius),
+        transparent var(--md-dot-radius)
+    );
+    background-size: var(--md-dot-size) var(--md-dot-size);
+    /* 中心清晰、向边缘渐隐，避免点阵形成硬边"框"的观感 */
+    -webkit-mask-image: radial-gradient(
+        ellipse 85% 85% at 50% 50%,
+        #000 var(--md-dot-fade-start),
+        transparent var(--md-dot-fade-end)
+    );
+    mask-image: radial-gradient(
+        ellipse 85% 85% at 50% 50%,
+        #000 var(--md-dot-fade-start),
+        transparent var(--md-dot-fade-end)
+    );
+}
+
+/* 视图区：预览 / 源码各自独立，切换时高度随内容自然变化 */
+.md-immersive-view {
+    position: relative;
+}
+
+.md-immersive-pane[hidden] {
+    display: none;
+}
+
+/* 源码视图：加卡片表面，与正文区分（预览态则完全融合） */
+.md-immersive-pane .md-code-detail {
+    margin-top: 4px;
+    background: var(--md-color-fence, var(--md-color-bg-heavy));
+    border-radius: var(--md-radius-l);
+}
+
+/* 悬浮操作条：固定在右上；默认整体隐藏，卡片 hover 才浮现「更多」锚点 */
+.md-immersive-bar {
+    position: absolute;
+    top: var(--md-table-toolbar-offset);
+    right: var(--md-table-toolbar-offset);
+    display: flex;
+    align-items: center;
+    z-index: 6;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+.md-code-card--immersive:hover .md-immersive-bar,
+.md-immersive-bar.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 唯一的胶囊表面：收起时只够放下「更多」，展开时向左变宽。
+   padding 左右留足，让 Tab/按钮不贴胶囊圆角。 */
+.md-immersive-tray {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--md-table-toolbar-gap);
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--md-chrome-bg);
+    box-shadow: var(--md-chrome-shadow);
+    max-width: 40px;
+    overflow: hidden;
+    transition: max-width 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.md-immersive-bar.is-open .md-immersive-tray {
+    max-width: 320px;
+}
+
+/* 条内按钮：透明底，hover 才有圆形叠加 */
+.md-immersive-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--md-icon-btn-toolbar-size);
+    height: var(--md-icon-btn-toolbar-size);
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--md-color-text-light);
+    cursor: pointer;
+    flex: none;
+    transition: background 0.15s, color 0.15s;
+}
+
+.md-immersive-btn svg {
+    width: var(--md-icon-btn-toolbar-icon-size);
+    height: var(--md-icon-btn-toolbar-icon-size);
+    display: block;
+    pointer-events: none;
+}
+
+.md-immersive-btn:hover {
+    background: var(--md-color-hover, var(--md-color-bg-dark));
+    color: var(--md-color-text);
+}
+
+.md-immersive-btn:focus-visible {
+    outline: 2px solid var(--md-color-primary);
+    outline-offset: 1px;
+}
+
+/* 「更多」锚点：与其它按钮同款透明底，不额外加背景 */
+.md-immersive-btn--more {
+    color: var(--md-color-text-light);
+}
+
+/* 面板内分隔线 */
+.md-immersive-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--md-color-border);
+    flex: none;
+}
+
+
+/* 表格悬浮工具条：悬停浮现（表格骨架样式统一由 index.css 提供，避免容器/单元格双层边框） */
+.md-table-toolbar {
+    position: absolute;
+    top: var(--md-table-toolbar-offset);
+    right: var(--md-table-toolbar-offset);
+    display: flex;
+    align-items: center;
+    gap: var(--md-table-toolbar-gap);
+    padding: var(--md-table-toolbar-padding);
+    background: var(--md-chrome-bg);
+    border-radius: 999px;
+    box-shadow: var(--md-chrome-shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 5;
+}
+
+.md-table-toolbar--visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.md-table-toolbar .md-icon-btn {
+    width: var(--md-icon-btn-toolbar-size);
+    height: var(--md-icon-btn-toolbar-size);
+}
+
+.md-table-toolbar .md-icon-btn svg {
+    width: var(--md-icon-btn-toolbar-icon-size);
+    height: var(--md-icon-btn-toolbar-icon-size);
+}
+
+.md-math-block {
+    text-align: center;
+    margin: var(--md-block-gap) 0;
+    overflow-x: auto;
+}

@@ -1,0 +1,85 @@
+.md-dialog-wrap {
+    color: var(--md-color-text);
+    font-size: var(--md-font-size);
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: var(--md-color-bg-mask);
+    z-index: 2147483648;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 弹窗统一为 flex 纵向布局：顶部条带 + 内容区铺满剩余高度。
+   内容区自己滚动，图表类内容因此能拿到确定的像素高度。 */
+.md-dialog,
+.md-dialog-large {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--md-color-bg-light);
+    border-radius: var(--md-radius-dialog, 16px);
+    box-shadow: var(--md-dialog-shadow);
+    overflow: hidden;
+}
+
+.md-dialog {
+    width: 70%;
+    min-height: 15vh;
+    max-height: 75vh;
+}
+
+/* 大弹窗按固定比例撑满：height 已是确定值，必须解除 .md-dialog 的 75vh 上限 */
+.md-dialog-large {
+    width: 90%;
+    height: 90%;
+    max-height: none;
+}
+
+.md-dialog-container {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: auto;
+    /* 组件全屏时以它为定位上下文（absolute inset:0 铺满，不撑出滚动条） */
+    position: relative;
+}
+
+/* 弹窗顶部条带：左侧标题（可选）、右侧图标按钮，通栏无背景 */
+.md-dialog-actions-bar {
+    flex: none;
+    order: -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 12px 16px 8px;
+}
+
+.md-dialog-actions-bar .md-icon-btn {
+    width: 28px;
+    height: 28px;
+}
+
+.md-dialog-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.md-dialog-actions-bar .md-icon-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.md-dialog-title {
+    margin-right: auto;
+    font-size: var(--md-font-size);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--md-color-text);
+    user-select: none;
+}

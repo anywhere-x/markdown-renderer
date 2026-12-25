@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for .agents/skills/bilingual-docs/references/pairing-contract.md (.agents/skills/bilingual-docs/SKILL.md): per heading section,
+# a hash of its English and Chinese prose outside code blocks.
+# After editing either side, bring the other along and re-record with:
+#   node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs --write .agents/skills/bilingual-docs/references/pairing-contract.md
+/bilingual-documentation:
+  en: 8bb66faeab32239f
+  zh: e2047439d41068b2
+/bilingual-documentation/the-pairing-contract:
+  en: 0c4714c1947feee1
+  zh: 2cb3a25c4d8495a3
+/bilingual-documentation/the-gate-verify-translation-pairing:
+  en: 9d2edba855ff652b
+  zh: 88584582e3b9db92
+/bilingual-documentation/scope-and-exclusions:
+  en: cba685364ed0019f
+  zh: c9482bff6eff80c0
+/bilingual-documentation/retired-material:
+  en: 0d00bbd4811bea5e
+  zh: 597590dbcf8f9dc9
+/bilingual-documentation/glossary:
+  en: b0567055d117a49b
+  zh: dc5d4045424f3f68

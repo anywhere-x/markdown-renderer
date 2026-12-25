@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markdown Renderer Dev</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+      background: #fff;
+    }
+    #app { display: flex; flex-direction: column; height: 100vh; }
+
+    /* 顶部导航：切换 fixture / 触发专项演示 */
+    #nav {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 20px;
+      background: #f0f1f4;
+      border-bottom: 1px solid #e1e1e1;
+    }
+    #nav .nav-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #151515;
+      margin-right: 6px;
+    }
+    #nav .nav-sep {
+      width: 1px;
+      height: 18px;
+      background: #d8d8dc;
+      margin: 0 6px;
+    }
+    #nav button {
+      padding: 4px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      cursor: pointer;
+      background: #fff;
+      font-size: 13px;
+      color: #333;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    #nav button:hover { border-color: #598FFA; color: #598FFA; }
+    #nav button.active {
+      background: #598FFA;
+      color: #fff;
+      border-color: #598FFA;
+      font-weight: 600;
+    }
+
+    /* 内容区 */
+    #content { flex: 1; overflow: auto; padding: 20px; }
+    #content.narrow { max-width: 760px; }
+
+    /* 渲染器容器：固定宽度，模拟真实对话区 */
+    #render-host { max-width: 860px; }
+
+    /* 状态条：流式进度等 */
+    #status {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      font-size: 12px;
+      color: #4c4c4c;
+      background: rgba(255, 255, 255, .92);
+      border: 1px solid #e1e1e1;
+      border-radius: 999px;
+      padding: 6px 14px;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, .1);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="nav"></div>
+    <div id="content">
+      <div id="render-host"></div>
+    </div>
+  </div>
+  <div id="status"></div>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

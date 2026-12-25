@@ -1,0 +1,78 @@
+/*
+ * Atom One Light 语法配色（hljs）。
+ * 由 CSS 变量驱动，产品侧深色主题覆盖 :root 里的 --md-hljs-* 即可换肤。
+ */
+.hljs {
+  display: block;
+  overflow-x: auto;
+  color: var(--md-hljs-fg);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--md-hljs-comment);
+  font-style: italic;
+}
+
+.hljs-doctag,
+.hljs-keyword,
+.hljs-formula {
+  color: var(--md-hljs-keyword);
+}
+
+.hljs-section,
+.hljs-name,
+.hljs-selector-tag,
+.hljs-deletion,
+.hljs-subst {
+  color: var(--md-hljs-tag);
+}
+
+.hljs-literal {
+  color: var(--md-hljs-literal);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute,
+.hljs-meta-string {
+  color: var(--md-hljs-string);
+}
+
+.hljs-built_in,
+.hljs-class .hljs-title {
+  color: var(--md-hljs-builtin);
+}
+
+.hljs-attr,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-type,
+.hljs-selector-class,
+.hljs-selector-attr,
+.hljs-selector-pseudo,
+.hljs-number {
+  color: var(--md-hljs-number);
+}
+
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link,
+.hljs-meta,
+.hljs-selector-id,
+.hljs-title {
+  color: var(--md-hljs-title);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: bold;
+}
+
+.hljs-link {
+  text-decoration: underline;
+}
