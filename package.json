@@ -1,6 +1,6 @@
 {
   "name": "@anywhere-x/markdown-renderer",
-  "version": "0.1.8",
+  "version": "0.1.0",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/anywhere-x/markdown-renderer.git" },
   "homepage": "https://github.com/anywhere-x/markdown-renderer#readme",
@@ -19,6 +19,7 @@
     "dist"
   ],
   "sideEffects": false,
+  "private": false,
   "publishConfig": { "access": "public" },
   "scripts": {
     "check:i18n": "node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs",
