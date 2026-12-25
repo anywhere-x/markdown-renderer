@@ -2,6 +2,9 @@
   "name": "@anywhere-x/markdown-renderer",
   "version": "0.1.8",
   "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/anywhere-x/markdown-renderer.git" },
+  "homepage": "https://github.com/anywhere-x/markdown-renderer#readme",
+  "bugs": { "url": "https://github.com/anywhere-x/markdown-renderer/issues" },
   "type": "module",
   "description": "Headless streaming Markdown renderer: incremental rendering, custom components, zero built-in copy. Only renderCode is built in.",
   "main": "dist/markdown-renderer.es.js",
@@ -16,6 +19,7 @@
     "dist"
   ],
   "sideEffects": false,
+  "publishConfig": { "access": "public" },
   "scripts": {
     "check:i18n": "node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs",
     "test:i18n": "node --test .agents/skills/bilingual-docs/tests/*.test.mjs",
