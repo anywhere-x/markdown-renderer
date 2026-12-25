@@ -2,6 +2,7 @@
   "scope": [
     "README.md",
     "CONTRIBUTING.md",
+    "docs/README.md",
     "docs/",
     ".agents/skills/bilingual-docs/"
   ],

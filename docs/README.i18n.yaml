@@ -1,0 +1,7 @@
+# Bilingual-pair consistency record for docs/README.md (.agents/skills/bilingual-docs/SKILL.md): per heading section,
+# a hash of its English and Chinese prose outside code blocks.
+# After editing either side, bring the other along and re-record with:
+#   node .agents/skills/bilingual-docs/scripts/verify-translation-pairing.mjs --write docs/README.md
+/markdown-renderer-documentation:
+  en: 33718b287fd6586c
+  zh: 1670ffbbb03cbab6
