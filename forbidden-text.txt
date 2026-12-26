@@ -1,0 +1,14 @@
+# Text that must not be committed. One Python regular expression per line; blank lines and lines
+# starting with `#` are ignored. The pre-commit hook scans staged files with these.
+#
+# This is the public template: it carries only rules that are safe to publish. Keep the rules of
+# your own project in `.git/info/forbidden-text` (git never commits that path); the hook reads it
+# first when it exists, and falls back to this file.
+
+# Private network addresses, so an internal host never slips into an example or a fixture.
+\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})\b
+
+# A private key with a body: the header, then at least 200 base64 characters on following lines.
+# Test fixtures that hold only the header, or a key whose body is a placeholder, do not match.
+-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\r?\n(?:[A-Za-z0-9+/=]{40,}\r?\n){5,}
+\bAKIA[0-9A-Z]{16}\b
